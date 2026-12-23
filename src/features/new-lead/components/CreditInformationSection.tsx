@@ -1,6 +1,7 @@
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 // eslint-disable-next-line boundaries/dependencies -- Credit information shows the product and bank names, which only the marketplace catalog has
 import { getCatalog } from '@/features/(farmer-application)/api/farmerApi';
+import { isBankCatalogHidden } from '@/lib/featureFlags';
 import { AlertCircle, CreditCard, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -19,11 +20,12 @@ export function CreditInformationSection() {
 
   // A lead has one credit entry: add and edit remain allowed until the lead is rejected
   // or its loan application is Disbursed/Rejected.
-  const canAdd = creditInfo.length === 0 && !isFinalized;
-  const canEdit = !isFinalized;
+  const hideLoanCatalog = isBankCatalogHidden();
+  const canAdd = !hideLoanCatalog && creditInfo.length === 0 && !isFinalized;
+  const canEdit = !hideLoanCatalog && !isFinalized;
 
   // Highlight as a verification blocker only if a verify attempt failed and no credit info exists yet.
-  const isMissingForVerification = verificationBlocked && creditInfo.length === 0;
+  const isMissingForVerification = !hideLoanCatalog && verificationBlocked && creditInfo.length === 0;
 
   useEffect(() => {
     if (leadId) {
@@ -32,6 +34,7 @@ export function CreditInformationSection() {
   }, [dispatch, leadId]);
 
   useEffect(() => {
+    if (hideLoanCatalog) return;
     let cancelled = false;
     getCatalog({ limit: 100 })
       .then((res) => {
@@ -48,7 +51,7 @@ export function CreditInformationSection() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [hideLoanCatalog]);
 
   const addHref = leadId ? `/loan-discovery?leadId=${encodeURIComponent(leadId)}` : '/loan-discovery';
 
