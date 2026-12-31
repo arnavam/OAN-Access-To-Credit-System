@@ -1,0 +1,90 @@
+# CodeRabbit config for oan_a2c_ui (test copy in arnavam/OAN-Access-To-Credit-System).
+# Schema: https://www.coderabbit.ai/integrations/schema.v3.json
+version: 3
+inheritance: true
+language: en-US
+
+reviews:
+  auto_review:
+    enabled: true
+    drafts: false
+    incremental_review: true
+    base_branches:
+      - develop
+      - staging
+      - main
+
+  behavior:
+    profile: assertive
+    # Comment only. Humans approve and merge.
+    auto_approvals:
+      enabled: false
+    path_filters:
+      - "!.coderabbit.yaml"
+      - "!.coderabbit/**"
+      - "!pnpm-lock.yaml"
+      - "!public/**"
+      - "!helm/oan-a2c-ui/charts/**"
+      - "!helm/oan-a2c-ui/Chart.lock"
+    code_guidelines:
+      enabled: true
+      filePatterns:
+        - "**/AGENTS.md"
+        - "**/CLAUDE.md"
+        - "**/REVIEW.md"
+        - ".agents/code-review-agent/rules.md"
+        - ".agents/code-review-agent/skills.md"
+        - ".agents/project-structure.md"
+        - "docs/frontend-development-guide.md"
+        - "docs/api-flow-frontend.md"
+        - "docs/ati-palette.md"
+    merge_risk_instructions: |
+      Higher risk: auth, session and middleware code; anything deciding what a user may see or do
+      (sidebar, route guards, action buttons); API client and response handling under src/app/api
+      or shared fetch helpers; environment variables (NEXT_PUBLIC_*), next.config, nginx.conf,
+      Dockerfile, helm values, Jenkinsfile and CI workflows; changes to messages/*.json.
+      Lower risk: copy changes, styles that use existing tokens, docs.
+    multi_repo_analysis:
+      automatic_linking_mode: disabled
+      linked_repositories:
+        - repository: arnavam/oan_a2c
+          instructions: >-
+            A2C backend (Frappe, oan_a2c_service). The UI calls its /api/v1 endpoints described in
+            openapi/openapi_v1.yaml. Check that request fields, response fields and error codes
+            (for example PERMISSION_DENIED) used by the UI match the backend. Visit actions are
+            gated by backend permission flags; the UI must use those flags, not role names.
+        - repository: arnavam/oan-helm
+          instructions: >-
+            Environment values for dev, staging (QA) and UAT. New NEXT_PUBLIC_* or runtime env keys
+            in the UI must have matching values in oan-helm.
+        - repository: arnavam/consent-management
+          instructions: >-
+            Consent manager with the OAN OTP consent flow. Consent screens in the UI must match
+            its request and OTP contracts.
+    status:
+      progress_updates: true
+      fail_on_error: false
+
+  output:
+    chat:
+      allow_non_org_members: false
+    metadata:
+      reviewers:
+        mode: "off"
+      labels:
+        mode: suggest
+
+  tools:
+    eslint:
+      enabled: true
+      config_file: eslint.config.mjs
+    gitleaks:
+      enabled: true
+    yamllint:
+      enabled: true
+    actionlint:
+      enabled: true
+    hadolint:
+      enabled: true
+    markdownlint:
+      enabled: false
