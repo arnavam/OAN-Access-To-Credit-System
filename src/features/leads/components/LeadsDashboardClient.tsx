@@ -34,7 +34,7 @@ import { fetchLeadMetadataThunk, selectLeadStatusesOptions } from '@/features/ne
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { fetchTaxonomy } from '@/features/seller/store/loanProductsSlice';
 import { ApiErrorCode, classifyError } from '@/lib/api/apiErrors';
-import { isLoanApplicationsHidden } from '@/lib/featureFlags';
+import { isLoanTypeHidden } from '@/lib/featureFlags';
 import { usePermission } from '@/features/auth/hooks/usePermission';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 
@@ -42,7 +42,7 @@ export function LeadsDashboardClient() {
   const tx = useTranslations('app');
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const hideLoanApplications = isLoanApplicationsHidden();
+  const hideLoanType = isLoanTypeHidden();
   const canCreateLead = usePermission('leads.create');
   const canAssignLead = usePermission('leads.assign');
   const canDiscoverLoans = usePermission('loan_discovery.view');
@@ -117,7 +117,7 @@ export function LeadsDashboardClient() {
     const min_amount = advFilters.minAmount !== null ? advFilters.minAmount : undefined;
     const max_amount = advFilters.maxAmount !== null ? advFilters.maxAmount : undefined;
     const loan_type =
-      !hideLoanApplications && advFilters.loanType?.length > 0 ? advFilters.loanType.join(',') : undefined;
+      !hideLoanType && advFilters.loanType?.length > 0 ? advFilters.loanType.join(',') : undefined;
     const lead_source = advFilters.leadSources?.length > 0 ? advFilters.leadSources.join(',') : undefined;
 
     // Scope the queue server-side: "My" → my email, "Unassigned" → the literal
@@ -143,7 +143,7 @@ export function LeadsDashboardClient() {
       sort_by: advFilters.sortBy,
       sort_order: advFilters.sortOrder,
     }));
-  }, [dispatch, search, advFilters, dateFilter, activeTab, pageSize, hideLoanApplications]);
+  }, [dispatch, search, advFilters, dateFilter, activeTab, pageSize, hideLoanType]);
 
   // fetched only once during mount or when dependencies change
   useEffect(() => {
@@ -242,7 +242,7 @@ export function LeadsDashboardClient() {
 
     const headers = [
       'ID', 'Farmer Name', 'Phone', 'Status', 'Location',
-      ...(hideLoanApplications ? [] : ['Loan Type']),
+      ...(hideLoanType ? [] : ['Loan Type']),
       'Loan Amount',
       'Source', 'Assigned To', 'Visit Date',
     ];
@@ -255,7 +255,7 @@ export function LeadsDashboardClient() {
         lead.phone,
         lead.status,
         lead.location,
-        ...(hideLoanApplications ? [] : [lead.loanType]),
+        ...(hideLoanType ? [] : [lead.loanType]),
         lead.currentLoanAmount ?? '',
         lead.source,
         lead.assigneeName || lead.assignedTo || '',
