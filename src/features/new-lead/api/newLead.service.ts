@@ -50,6 +50,7 @@ export interface FarmerDetails {
   duplicateOf?: string | null | undefined;
   /** Backend-derived terminal flag computed from terminal_lead_statuses(). */
   isTerminal?: boolean | undefined;
+  creditInfoLocked?: boolean | undefined;
   /** Possible-duplicate warning derived when another open lead has an active loan application. */
   duplicateWarning?: string | null | undefined;
   /** Backend permission flag: true when caller may mark this lead as Duplicate. */
@@ -134,6 +135,7 @@ export interface SpecificLeadAPI {
   last_name?: string | undefined;
   duplicate_of?: string | null | undefined;
   is_terminal?: boolean | undefined;
+  credit_info_locked?: boolean | undefined;
 }
 
 export interface CallLogAPI {
@@ -309,6 +311,7 @@ export interface BasicProfileBackendData {
   farmer_data_access?: 'consent' | 'none';
   duplicate_of?: string | null;
   is_terminal?: boolean;
+  credit_info_locked?: boolean;
   warning?: string | null;
   can_mark_duplicate?: boolean;
 }
@@ -413,6 +416,7 @@ export const newLeadService = {
       dataAccess: lead.farmer_data_access,
       duplicateOf: lead.duplicate_of ?? undefined,
       isTerminal: lead.is_terminal,
+      creditInfoLocked: lead.credit_info_locked,
       duplicateWarning: lead.warning ?? undefined,
       canMarkDuplicate: lead.can_mark_duplicate === true,
     };
@@ -435,6 +439,7 @@ export const newLeadService = {
       last_name?: string;
       duplicate_of?: string | null;
       is_terminal?: boolean;
+      credit_info_locked?: boolean;
     }>>;
     const rawResults = response.data || [];
 
@@ -449,6 +454,7 @@ export const newLeadService = {
       last_name: lead.last_name,
       duplicate_of: lead.duplicate_of ?? undefined,
       is_terminal: lead.is_terminal,
+      credit_info_locked: lead.credit_info_locked,
     }));
   },
 

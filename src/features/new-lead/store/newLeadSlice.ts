@@ -95,6 +95,7 @@ interface NewLeadState {
   verificationBlocked: boolean;
   duplicateOf: string | null;
   isTerminal: boolean | null;
+  creditInfoLocked: boolean | null;
 }
 
 const getInitialDraft = (): NewLeadDraft => ({
@@ -124,6 +125,7 @@ const getInitialState = (): NewLeadState => ({
   verificationBlocked: false,
   duplicateOf: null,
   isTerminal: null,
+  creditInfoLocked: null,
 });
 
 const initialState: NewLeadState = getInitialState();
@@ -421,6 +423,7 @@ const newLeadSlice = createSlice({
           state.verificationBlocked = false;
           state.duplicateOf = null;
           state.isTerminal = null;
+          state.creditInfoLocked = null;
         }
         state.isSubmitting = false;
       })
@@ -498,6 +501,7 @@ const newLeadSlice = createSlice({
             if (lead.last_name) state.leadLastName = lead.last_name;
             if (lead.duplicate_of !== undefined) state.duplicateOf = lead.duplicate_of ?? null;
             if (typeof lead.is_terminal === 'boolean') state.isTerminal = lead.is_terminal;
+            if (typeof lead.credit_info_locked === 'boolean') state.creditInfoLocked = lead.credit_info_locked;
           }
         }
       })
@@ -509,6 +513,7 @@ const newLeadSlice = createSlice({
           if (payload.phoneNumber && !state.leadPhoneNumber) state.leadPhoneNumber = payload.phoneNumber;
           if (payload.duplicateOf) state.duplicateOf = payload.duplicateOf;
           if (typeof payload.isTerminal === 'boolean') state.isTerminal = payload.isTerminal;
+          if (typeof payload.creditInfoLocked === 'boolean') state.creditInfoLocked = payload.creditInfoLocked;
         }
       })
       .addCase(addActivityNoteThunk.fulfilled, (state, action) => {
@@ -579,6 +584,14 @@ export const selectIsLeadTerminal = (state: RootState) => state.newLead.isTermin
 // `terminal_lead_statuses()`). Treat as not finalized until `is_terminal` is known true
 // so a loading or failed details request does not silently freeze the lead.
 export const selectIsLeadFinalized = (state: RootState) => {
+  return state.newLead.isTerminal === true;
+};
+
+// Backend credit_info_locked is the source of truth (locked_statuses() or a non-cancelled
+// loan application carrying a bank external_id). When missing (older backend), fall back
+// to is_terminal so the UI continues to work before the backend deploys.
+export const selectIsCreditInfoLocked = (state: RootState) => {
+  if (typeof state.newLead.creditInfoLocked === 'boolean') return state.newLead.creditInfoLocked;
   return state.newLead.isTerminal === true;
 };
 
