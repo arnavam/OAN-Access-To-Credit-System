@@ -5,7 +5,6 @@ import { DateRangeFilter } from '@/components/ui/DateRangeFilter';
 import { selectLeadSourcesOptions, selectLeadStatusesOptions } from '@/features/new-lead/store/newLeadSlice';
 // eslint-disable-next-line boundaries/dependencies -- TODO (2026-08-23): needs to be fixed later; hiding for now as this existed before our changes
 import { selectCategories } from '@/features/seller/store/loanProductsSlice';
-import { isLoanTypeHidden } from '@/lib/featureFlags';
 import { ALL_AMOUNTS_INDEX, LOAN_AMOUNT_RANGES, loanAmountRange, loanAmountRangeIndex } from '@/lib/loanAmountRanges';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { useModalA11y } from '@/hooks/useModalA11y';
@@ -33,7 +32,6 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
   const known = useKnownText();
   const tx = useTranslations('app');
   const dispatch = useAppDispatch();
-  const hideLoanType = isLoanTypeHidden();
   const activeFilters = useAppSelector(selectAdvFilters);
   const leadSourcesOptions = useAppSelector(selectLeadSourcesOptions);
   const leadStatusesOptions = useAppSelector(selectLeadStatusesOptions);
@@ -128,7 +126,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
     (quickDate || dateFrom ? 1 : 0) +
     (region.trim() ? 1 : 0) +
     (tempIndex !== ALL_AMOUNTS_INDEX ? 1 : 0) +
-    (!hideLoanType && tempLoanTypes.length > 0 ? 1 : 0) +
+    (tempLoanTypes.length > 0 ? 1 : 0) +
     (tempSources.length > 0 ? 1 : 0);
 
   return (
@@ -300,7 +298,6 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
 
 
           {/* Loan Type */}
-          {!hideLoanType && (
           <section ref={loanTypeRef} className="relative">
             <p className="mb-3 text-base font-semibold text-text-primary">{tx('loanType')}</p>
             <div className="relative">
@@ -362,7 +359,6 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
               )}
             </div>
           </section>
-          )}
 
           {/* Lead Source */}
           <section ref={sourcesRef} className="relative">
@@ -497,7 +493,7 @@ function LeadAdvancedFilters({ onClose }: LeadAdvancedFiltersProps) {
                 region: region.trim(),
                 minAmount: activeRange.min,
                 maxAmount: activeRange.max,
-                loanType: hideLoanType ? [] : tempLoanTypes,
+                loanType: tempLoanTypes,
                 leadSources: tempSources,
               }));
               onClose();
