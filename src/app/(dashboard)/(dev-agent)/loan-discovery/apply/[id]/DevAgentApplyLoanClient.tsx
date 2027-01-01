@@ -10,10 +10,10 @@ import ApplicationHeader from '@/features/(farmer-application)/apply-loan/compon
 import type { DetailedLoanProduct } from '@/features/(farmer-application)/types';
 import { readSubmitError } from '@/features/new-lead/components/modals/CreditInformationModal';
 import { creditInfoSchema } from '@/features/new-lead/schemas/credit.schema';
+import { fetchLeadDetailsThunk } from '@/features/new-lead/store/farmerSlice';
 import {
   addCreditInfoThunk,
   fetchCreditInfoThunk,
-  fetchLeadDetailsThunk,
   fetchLeadProfileThunk,
   initializeLead,
   selectActiveLeadId,
