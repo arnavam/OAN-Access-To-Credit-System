@@ -7,24 +7,24 @@ import { AlertCircle, CreditCard, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { fetchCreditInfoThunk, selectCreditInfo, selectIsLeadFinalized, selectVerificationBlocked } from '../store/newLeadSlice';
+import { fetchCreditInfoThunk, selectCreditInfo, selectIsCreditInfoLocked, selectVerificationBlocked } from '../store/newLeadSlice';
 
 export function CreditInformationSection({ canWorkLead = true }: { canWorkLead?: boolean }) {
   const tx = useTranslations('app');
   const dispatch = useAppDispatch();
   const creditInfo = useAppSelector(selectCreditInfo);
-  const isFinalized = useAppSelector(selectIsLeadFinalized);
+  const isCreditInfoLocked = useAppSelector(selectIsCreditInfoLocked);
   const verificationBlocked = useAppSelector(selectVerificationBlocked);
   const params = useParams();
   const leadId = params?.id as string;
   // Product id → "Name — Bank". The credit entry carries only the product id.
   const [productLabels, setProductLabels] = useState<Record<string, string>>({});
 
-  // A lead has one credit entry: add and edit remain allowed until the lead is rejected
-  // or its loan application is Disbursed/Rejected.
+  // A lead has one credit entry: add and edit remain allowed until the backend marks
+  // credit_info_locked (falling back to is_terminal when that field is absent).
   const hideLoanCatalog = isBankCatalogHidden();
-  const canAdd = creditInfo.length === 0 && !isFinalized && canWorkLead;
-  const canEdit = !isFinalized && canWorkLead;
+  const canAdd = creditInfo.length === 0 && !isCreditInfoLocked && canWorkLead;
+  const canEdit = !isCreditInfoLocked && canWorkLead;
 
   // Highlight as a verification blocker only if a verify attempt failed and no credit info exists yet.
   const isMissingForVerification = verificationBlocked && creditInfo.length === 0;

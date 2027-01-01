@@ -411,6 +411,8 @@
     "loadingLoanDetails": "Loading loan details…",
     "updateCreditInformation": "Update Credit Information",
     "creditInformation": "Credit Information",
+    "creditInformationLocked": "Credit information is locked",
+    "creditInformationLockedDescription": "Credit information can no longer be added or edited because the bank has already updated this lead.",
     "requestedAmountEtb": "Requested Amount (ETB)",
     "purposeMessage": "Purpose Message",
     "describeHowTheLoanWillBeUsed": "Describe how the loan will be used...",

@@ -76,6 +76,7 @@ export const leadService = {
         consentRequestId: item.consentRequestId || null,
         duplicateOf: item.duplicate_of || null,
         isTerminal: item.is_terminal,
+        creditInfoLocked: item.credit_info_locked,
       };
     });
 

@@ -10,15 +10,21 @@ import ApplicationHeader from '@/features/(farmer-application)/apply-loan/compon
 import type { DetailedLoanProduct } from '@/features/(farmer-application)/types';
 import { readSubmitError } from '@/features/new-lead/components/modals/CreditInformationModal';
 import { creditInfoSchema } from '@/features/new-lead/schemas/credit.schema';
+import { fetchLeadDetailsThunk } from '@/features/new-lead/store/farmerSlice';
 import {
   addCreditInfoThunk,
   fetchCreditInfoThunk,
+  fetchLeadProfileThunk,
+  initializeLead,
+  selectActiveLeadId,
   selectCreditInfo,
+  selectIsCreditInfoLocked,
   updateCreditInfoThunk,
 } from '@/features/new-lead/store/newLeadSlice';
 import { isBankCatalogHidden } from '@/lib/featureFlags';
 import { logger } from '@/lib/logger';
 import { toast } from '@/lib/toast';
+import { normalizeLeadId } from '@/lib/utils';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { resolveCategory } from '@/types/loan-catalog';
 import { AlertCircle, ArrowLeft, Loader2, Send } from 'lucide-react';
@@ -40,7 +46,14 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
   const leadId = searchParams?.get('leadId') ?? null;
   const creditInfoId = searchParams?.get('creditInfoId') ?? null;
   const hideLoanCatalog = isBankCatalogHidden();
+  const activeLeadId = useAppSelector(selectActiveLeadId);
   const creditInfoList = useAppSelector(selectCreditInfo);
+  const creditInfoLocked = useAppSelector(selectIsCreditInfoLocked);
+  const isSameLead =
+    leadId !== null &&
+    activeLeadId !== null &&
+    normalizeLeadId(activeLeadId) === normalizeLeadId(leadId);
+  const isCreditInfoLocked = isSameLead && creditInfoLocked;
   const existingEntry = useMemo(
     () => (creditInfoId ? creditInfoList.find((c) => c.id === creditInfoId) : undefined),
     [creditInfoId, creditInfoList],
@@ -83,6 +96,15 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
       isMounted = false;
     };
   }, [hideLoanCatalog, productId]);
+
+  useEffect(() => {
+    if (hideLoanCatalog || !leadId) return;
+    if (!isSameLead) {
+      dispatch(initializeLead({ id: leadId }));
+      dispatch(fetchLeadDetailsThunk(leadId));
+      dispatch(fetchLeadProfileThunk(leadId));
+    }
+  }, [dispatch, hideLoanCatalog, leadId, isSameLead]);
 
   useEffect(() => {
     if (hideLoanCatalog) return;
@@ -180,6 +202,28 @@ export default function DevAgentApplyLoanClient({ productId }: DevAgentApplyLoan
           </p>
           <Link
             href="/leads"
+            className="mt-2 bg-brand-green hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors"
+          >
+            {tx('goToLeads')}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (isCreditInfoLocked) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col p-6">
+        <div className="w-full max-w-4xl mx-auto p-8 bg-white rounded-2xl border border-line-soft flex flex-col items-center text-center gap-3">
+          <div className="bg-red-50 rounded-full w-14 h-14 flex items-center justify-center">
+            <AlertCircle className="w-6 h-6 text-icon-red" />
+          </div>
+          <h2 className="text-xl font-bold text-gray-900">{tx('creditInformationLocked')}</h2>
+          <p className="text-[15px] text-gray-500 max-w-sm leading-relaxed">
+            {tx('creditInformationLockedDescription')}
+          </p>
+          <Link
+            href={`/leads/${encodeURIComponent(leadId)}`}
             className="mt-2 bg-brand-green hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors"
           >
             {tx('goToLeads')}
